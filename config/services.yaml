@@ -42,10 +42,17 @@ services:
 
   Beerfranz\LicenceClientBundle\MessageHandler\LicenceUserMessageHandler:
     arguments:
-      $licenceInstanceRepo: '@Beerfranz\LicenceClientBundle\Repository\LicenceInstanceRepository'
-      $em: '@doctrine.orm.entity_manager'
+      $facade: '@Beerfranz\LicenceClientBundle\MessageHandler\LicenceMessageHandlerFacade'
+      $repo: '@Beerfranz\LicenceClientBundle\Repository\LicenceUserMessageRepository'
     tags:
       - messenger.message_handler
+
+  Beerfranz\LicenceClientBundle\MessageHandler\LicenceMessageHandlerFacade:
+    arguments:
+      $licenceInstanceRepo: '@Beerfranz\LicenceClientBundle\Repository\LicenceInstanceRepository'
+      $em: '@doctrine.orm.entity_manager'
+      $logger: '@logger'
+      $bus: '@messenger.bus.default'
 
 parameters:
   # set default remote URL (override with env var in production)

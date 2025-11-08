@@ -27,21 +27,24 @@ class LicenceListener
 
         if (isset($diffs['configs']))
         {
+            $oldRecurrings = $diffs['configs'][0]['recurrings'];
             $newRecurrings = $diffs['configs'][1]['recurrings'];
-            $this->logger->info('Reconfigure scheduler');
-            $this->scheduler->clear();
-            foreach($newRecurrings as $recurring)
+            if ($oldRecurrings !== $newRecurrings)
             {
-                $this->logger->error(json_encode($recurring));
-                if ($recurring['enabled'] === true)
+                $this->logger->info('Reconfigure scheduler');
+                $this->scheduler->clear();
+                foreach($newRecurrings as $recurring)
                 {
-                    $this->scheduler->addRecurringMessage(
-                        $recurring['message'],
-                        $recurring['trigger'],
-                        $recurring['freq'],
-                        $recurring['transport'],
-                        $recurring['jitter'],
-                    );
+                    if ($recurring['enabled'] === true)
+                    {
+                        $this->scheduler->addRecurringMessage(
+                            $recurring['message'],
+                            $recurring['trigger'],
+                            $recurring['freq'],
+                            $recurring['transport'],
+                            $recurring['jitter'],
+                        );
+                    }
                 }
             }
         }
