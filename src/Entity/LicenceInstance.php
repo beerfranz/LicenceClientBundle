@@ -98,7 +98,7 @@ class LicenceInstance
         return $this->product;
     }
 
-    public function setConfigs(array $configs): self
+    public function setConfigs(?array $configs): self
     {
         $this->configs = $configs;
         return $this;

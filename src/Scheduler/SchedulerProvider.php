@@ -2,7 +2,7 @@
 
 namespace Beerfranz\LicenceClientBundle\Scheduler;
 
-use Beerfranz\LicenceClientBundle\Repository\LicenceInstanceRepository;
+use Beerfranz\LicenceClientBundle\Service\LicenceService;
 use Beerfranz\LicenceClientBundle\Scheduler\Message;
 
 use Symfony\Component\Scheduler\Schedule;
@@ -22,7 +22,7 @@ class SchedulerProvider implements ScheduleProviderInterface
     public function __construct(
         private CacheInterface $cache,
         private LockFactory $lockFactory,
-        private LicenceInstanceRepository $repo,
+        private LicenceService $service,
     ) {}
 
     public function getSchedule(): Schedule
@@ -36,9 +36,11 @@ class SchedulerProvider implements ScheduleProviderInterface
             ->processOnlyLastMissedRun(true)
             ->lock($this->lockFactory->createLock('licence_check'))
         ;
+        $licence = $this->service->getOrCreate();
 
         // Add recurring messages
-        $recurrings = $this->repo->getRecurrings();
+        $configs = $licence->getConfigs();
+        $recurrings = $configs['recurrings'];
         foreach($recurrings as $recurring)
         {
             $this->addRecurringMessage(
