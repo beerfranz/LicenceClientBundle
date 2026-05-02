@@ -2,7 +2,7 @@
 
 namespace Beerfranz\LicenceClientBundle\Entity;
 
-use Beerfranz\LicenceClientBundle\Doctrine\LicenceListener;
+use Beerfranz\LicenceClientBundle\Entity\LicenceMessage;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\DBAL\Types\Types;
 
@@ -14,45 +14,46 @@ class LicenceUserMessage
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(nullable: false)]
+    private LicenceMessage $message;
+
+    #[ORM\Column(nullable: false)]
+    private ?int $userId = null;
+
     #[ORM\Column(nullable: true)]
-    private ?int $refId = null;
+    private ?\DateTimeImmutable $acknowledgedAt = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: false)]
-    private ?string $message = null;
-
-    #[ORM\Column(type: Types::STRING, length: 30, nullable: false)]
-    private ?string $level = 'info';
-
-    // TODO: audiance target, acknowledge/response
-
-    public function __construct(string $refId, string $message)
-    {
-        $this->refId = $refId;
-        $this->message = $message;
-    }
+    #[ORM\Column(nullable: true)]
+    private ?string $response = null;
 
     public function getId(): string
     {
         return $this->id;
     }
 
-    public function getRefId()
+    public function getMessage(): LicenceMessage
     {
-        return $this->refId;
+        return $this->message;
     }
 
-    public function setRefId($id): self
+    public function setMessage(LicenceMessage $message): self
     {
-        $this->refId = $id;
+        $this->message = $message;
         return $this;
     }
 
-    public function getMessage(): string
+    public function getUserId(): ?int
     {
-    	return $this->message;
+    	return $this->userId;
     }
 
-    public function getLevel(): string
+    public function setUserId(int $userId): self
+    {
+        $this->userId = $userId;
+        return $this;
+    }
+
+    public function getAcknowledgedAt(): ?\DateTimeImmutable
     {
     	return $this->level;
     }

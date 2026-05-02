@@ -20,7 +20,7 @@ class LicenceUserMessageHandler extends LicenceMessageHandlerAbstract
     }
 	public function __invoke(LicenceUserMessage $message)
     {
-        $entity = $this->repo->findOneBy(['refId' => $message->getId()]);
+        $entity = $this->repo->findOneBy(['message' => $message]);
         if ($entity !== null)
         {
             $this->logger->info('Message ' . $message->getId() . ' already saved');

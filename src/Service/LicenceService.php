@@ -21,7 +21,6 @@ class LicenceService
         private LoggerInterface $logger,
         private MessageBusInterface $bus,
         private string $endpoint,
-        private string $rootDir,
         private string $product,
         private string $url,
     ) {}
@@ -33,15 +32,9 @@ class LicenceService
     public function getOrCreate(): LicenceInstance
     {
         $entity = $this->repo->findSingleton();
-        if (!$entity) {
-            $id = Uuid::v4()->toRfc4122();
-            $entity = new LicenceInstance($id);
-
-        }
-
         $entity->setProduct($this->product);
-        $entity->setVersion($this->getVersion());
-        $entity->setCodeVersion($this->getCodeVersion());
+        $entity->setVersion($this->repo->generateVersion());
+        $entity->setCodeVersion($this->repo->generateCodeVersion());
 
         $this->em->persist($entity);
         $this->em->flush();
@@ -119,42 +112,4 @@ class LicenceService
         return $this->endpointSync($instance);
     }
 
-    protected function getCodeVersion(): ?string
-    {
-        $directories = ['src', 'templates', 'migrations'];
-        $hashes = [];
-
-        foreach ($directories as $directory) {
-            $dir = $this->rootDir . '/' . $directory;
-            if (!is_dir($dir)) {
-                continue;
-            }
-
-            $iterator = new \RecursiveIteratorIterator(
-                new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)
-            );
-
-            foreach ($iterator as $file) {
-                if ($file->isFile()) {
-                    $hashes[] = md5_file($file->getPathname());
-                }
-            }
-        }
-
-        // Sort to ensure deterministic order
-        sort($hashes);
-
-        // Compute global checksum
-        $checksum = md5(implode("\n", $hashes) . "\n");
-
-        return $checksum;
-    }
-
-    protected function getVersion(): ?string
-    {
-        $filename = $this->rootDir . '/composer.json';
-        $composerData = json_decode(file_get_contents($filename), true);
-
-        return $composerData['version'];
-    }
 }

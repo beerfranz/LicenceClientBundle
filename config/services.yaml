@@ -6,7 +6,6 @@ services:
       $httpClient: '@http_client'
       $logger: '@logger'
       $bus: '@messenger.bus.default'
-      $rootDir: '%kernel.project_dir%'
       $endpoint: '%licence_endpoint%'
       $product: '%product_name%'
       $url: '%env(URL)%'
@@ -21,11 +20,13 @@ services:
     class: Beerfranz\LicenceClientBundle\Repository\LicenceInstanceRepository
     arguments:
       $registry: '@doctrine'
+      $rootDir: '%kernel.project_dir%'
 
   Beerfranz\LicenceClientBundle\Repository\LicenceUserMessageRepository:
     class: Beerfranz\LicenceClientBundle\Repository\LicenceUserMessageRepository
     arguments:
       $registry: '@doctrine'
+      $security: '@security.helper'
 
   Beerfranz\LicenceClientBundle\Doctrine\LicenceListener:
     class: Beerfranz\LicenceClientBundle\Doctrine\LicenceListener
